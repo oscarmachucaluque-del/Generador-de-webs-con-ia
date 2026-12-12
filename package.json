@@ -1,0 +1,19 @@
+{
+  "name": "generador-webs-ia",
+  "version": "1.0.0",
+  "description": "Generador de webs con IA: describe tu web, obtén el código, la vista previa, descárgala y publícala en tu alojador con subdominio personalizado",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "jszip": "^3.10.1"
+  }
+}
