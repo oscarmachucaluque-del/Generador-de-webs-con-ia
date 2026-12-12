@@ -6,6 +6,7 @@ const express = require('express');
 const { generateWebsite } = require('./src/ai');
 const { publishSite, detectProvider } = require('./src/publish');
 const { buildZipBuffer } = require('./src/zip');
+const tasks = require('./src/tasks');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -79,6 +80,40 @@ app.post('/api/publish', async (req, res) => {
   }
 });
 
+app.get('/api/tasks', (req, res) => {
+  res.json({ tasks: tasks.listTasks() });
+});
+
+app.post('/api/tasks', (req, res) => {
+  try {
+    const task = tasks.createTask(req.body || {});
+    res.json({ task });
+  } catch (err) {
+    console.error('[tasks:create]', err.message);
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.delete('/api/tasks/:id', (req, res) => {
+  try {
+    tasks.deleteTask(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('[tasks:delete]', err.message);
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post('/api/tasks/:id/run', (req, res) => {
+  try {
+    res.json({ task: tasks.runNow(req.params.id) });
+  } catch (err) {
+    console.error('[tasks:run]', err.message);
+    res.status(400).json({ error: err.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Generador de webs con IA en http://localhost:${PORT}`);
+  tasks.startScheduler();
 });

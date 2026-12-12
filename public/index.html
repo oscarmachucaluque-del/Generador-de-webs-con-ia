@@ -17,6 +17,7 @@
     <div class="topbar-actions">
       <button id="btn-key" class="btn btn-ghost" title="Clave de Mistral">⚙️ Clave IA</button>
       <button id="btn-host" class="btn btn-ghost" title="Conectar tu alojamiento">🔌 Conectar alojamiento</button>
+      <button id="btn-tasks" class="btn btn-ghost" title="Tareas programadas">⏰ Tareas</button>
       <span id="host-status" class="host-status" hidden></span>
       <button id="btn-publish" class="btn btn-primary" hidden>🚀 Publicar</button>
     </div>
@@ -112,6 +113,37 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" data-close>Cerrar</button>
       <button id="btn-do-publish" class="btn btn-primary">Publicar ahora</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-tasks" class="modal modal-wide">
+    <h3>⏰ Tareas programadas</h3>
+    <p class="hint">
+      Programa día y hora: cuando llegue el momento, el servidor generará la web con la descripción
+      y la publicará automáticamente en tu alojamiento con ese subdominio.
+    </p>
+    <div class="task-form">
+      <div class="task-form-row">
+        <div>
+          <label for="in-task-date">Día</label>
+          <input id="in-task-date" type="date" />
+        </div>
+        <div>
+          <label for="in-task-time">Hora</label>
+          <input id="in-task-time" type="time" />
+        </div>
+        <div class="grow">
+          <label for="in-task-subdomain">Subdominio</label>
+          <input id="in-task-subdomain" type="text" placeholder="mi-tienda" />
+        </div>
+      </div>
+      <label for="in-task-desc">Descripción de la web</label>
+      <textarea id="in-task-desc" rows="3" placeholder="Ej.: una web de portafolio para un fotógrafo con galería, sobre mí y contacto…"></textarea>
+      <button id="btn-create-task" class="btn btn-primary">Programar tarea</button>
+    </div>
+    <div id="tasks-list" class="tasks-list"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cerrar</button>
     </div>
   </dialog>
 

@@ -210,6 +210,54 @@ body {
 
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 
+.modal-wide { width: min(640px, 94vw); max-height: 86vh; overflow-y: auto; }
+
+.task-form {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.task-form-row { display: flex; gap: 10px; }
+.task-form-row > div { flex: 1; }
+.task-form-row .grow { flex: 1.6; }
+.task-form .btn { margin-top: 12px; align-self: flex-start; }
+.task-form textarea {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit; font-size: 14px;
+  resize: vertical;
+}
+.task-form textarea:focus { outline: none; border-color: var(--accent); }
+
+.tasks-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+
+.task-item {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.task-info { min-width: 0; flex: 1; }
+.task-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.task-head strong { font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+.task-desc { font-size: 13.5px; color: var(--text); margin: 4px 0; }
+.task-item .hint { font-size: 12.5px; }
+.task-item .hint a { color: var(--accent-2); }
+.task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.task-status { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.st-scheduled { color: #b9a7ff; background: rgba(124, 92, 255, 0.12); }
+.st-running { color: var(--accent-2); background: rgba(0, 212, 184, 0.12); }
+.st-done { color: var(--accent-2); background: rgba(0, 212, 184, 0.12); }
+.st-error { color: var(--danger); background: rgba(255, 92, 122, 0.12); }
+
 .subdomain-row { display: flex; align-items: center; gap: 8px; }
 .subdomain-row input { flex: 1; }
 .subdomain-suffix { color: var(--muted); font-size: 13px; font-family: 'JetBrains Mono', monospace; }

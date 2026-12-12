@@ -39,6 +39,14 @@ const els = {
   subdomainSuffix: $('subdomain-suffix'),
   doPublish: $('btn-do-publish'),
   publishResult: $('publish-result'),
+  btnTasks: $('btn-tasks'),
+  dlgTasks: $('dlg-tasks'),
+  inTaskDate: $('in-task-date'),
+  inTaskTime: $('in-task-time'),
+  inTaskSubdomain: $('in-task-subdomain'),
+  inTaskDesc: $('in-task-desc'),
+  createTask: $('btn-create-task'),
+  tasksList: $('tasks-list'),
 };
 
 function store(key, value) {
@@ -78,11 +86,11 @@ function addTyping() {
   return addChatMessage('assistant', '<span class="typing"><span></span><span></span><span></span></span>');
 }
 
-async function api(path, body) {
+async function api(path, body, method = 'POST') {
   const res = await fetch(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json', ...mistralHeaders() },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -333,6 +341,123 @@ els.doPublish.addEventListener('click', publish);
 
 document.querySelectorAll('[data-close]').forEach((btn) => {
   btn.addEventListener('click', () => btn.closest('dialog').close());
+});
+
+const STATUS_META = {
+  scheduled: { label: '⏳ Programada', cls: 'st-scheduled' },
+  running: { label: '🔄 Generando y publicando…', cls: 'st-running' },
+  done: { label: '✅ Publicada', cls: 'st-done' },
+  error: { label: '❌ Error', cls: 'st-error' },
+};
+
+let tasksTimer = null;
+
+function formatWhen(ms) {
+  return new Date(ms).toLocaleString('es-ES', {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+function renderTasks(list) {
+  els.tasksList.innerHTML = '';
+  if (list.length === 0) {
+    els.tasksList.innerHTML = '<p class="hint">Todavía no hay tareas programadas.</p>';
+    return;
+  }
+  for (const task of list) {
+    const meta = STATUS_META[task.status] || STATUS_META.scheduled;
+    const item = document.createElement('div');
+    item.className = 'task-item';
+    const info = document.createElement('div');
+    info.className = 'task-info';
+    info.innerHTML = `
+      <div class="task-head">
+        <strong>${escapeHtml(task.subdomain)}${escapeHtml(subdomainSuffix())}</strong>
+        <span class="task-status ${meta.cls}">${meta.label}</span>
+      </div>
+      <p class="task-desc">${escapeHtml(task.description)}</p>
+      <p class="hint">⏰ ${formatWhen(task.runAt)}${task.result && task.result.url ? ` · 🌐 <a href="${escapeHtml(task.result.url)}" target="_blank" rel="noopener">${escapeHtml(task.result.url)}</a>` : ''}${task.error ? ` · ${escapeHtml(task.error)}` : ''}</p>
+    `;
+    const actions = document.createElement('div');
+    actions.className = 'task-actions';
+    if (task.status !== 'running') {
+      const runBtn = document.createElement('button');
+      runBtn.className = 'btn btn-ghost btn-sm';
+      runBtn.textContent = '▶️ Ejecutar ahora';
+      runBtn.addEventListener('click', async () => {
+        try {
+          await api(`/api/tasks/${task.id}/run`, {});
+          refreshTasks();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn btn-ghost btn-sm';
+      delBtn.textContent = '🗑️';
+      delBtn.addEventListener('click', async () => {
+        try {
+          await api(`/api/tasks/${task.id}`, undefined, 'DELETE');
+          refreshTasks();
+        } catch (err) {
+          alert(err.message);
+        }
+      });
+      actions.append(runBtn, delBtn);
+    }
+    item.append(info, actions);
+    els.tasksList.appendChild(item);
+  }
+}
+
+async function refreshTasks() {
+  try {
+    const data = await api('/api/tasks', undefined, 'GET');
+    renderTasks(data.tasks);
+  } catch (err) {
+    els.tasksList.innerHTML = `<p class="hint">⚠️ ${escapeHtml(err.message)}</p>`;
+  }
+}
+
+els.btnTasks.addEventListener('click', () => {
+  if (!store('wf_host')) {
+    addChatMessage('error', '⚠️ Conecta primero tu alojamiento para programar tareas.');
+    return;
+  }
+  els.dlgTasks.showModal();
+  refreshTasks();
+  clearInterval(tasksTimer);
+  tasksTimer = setInterval(refreshTasks, 10000);
+});
+
+els.dlgTasks.addEventListener('close', () => clearInterval(tasksTimer));
+
+els.createTask.addEventListener('click', async () => {
+  const date = els.inTaskDate.value;
+  const time = els.inTaskTime.value;
+  const description = els.inTaskDesc.value.trim();
+  const subdomain = els.inTaskSubdomain.value.trim();
+  if (!date || !time || !description || !subdomain) {
+    alert('Rellena el día, la hora, la descripción y el subdominio.');
+    return;
+  }
+  const host = store('wf_host');
+  const mistralKey = store('wf_mistral_key');
+  try {
+    await api('/api/tasks', {
+      runAt: new Date(`${date}T${time}`).toISOString(),
+      description,
+      subdomain,
+      host,
+      mistralKey,
+    });
+    els.inTaskDesc.value = '';
+    els.inTaskSubdomain.value = '';
+    refreshTasks();
+    addChatMessage('assistant', '⏰ Tarea programada: generará y publicará la web a la hora indicada.');
+  } catch (err) {
+    alert(err.message);
+  }
 });
 
 refreshHostUi();

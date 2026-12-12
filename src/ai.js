@@ -1,6 +1,6 @@
 'use strict';
 
-const MISTRAL_API_URL = 'https://api.mistral.ai/v1/chat/completions';
+const MISTRAL_API_URL = process.env.MISTRAL_API_URL || 'https://api.mistral.ai/v1/chat/completions';
 const MODEL = 'mistral-large-latest';
 
 const SYSTEM_PROMPT = `You are an elite web developer AI. The user describes a website and you generate it completely.
