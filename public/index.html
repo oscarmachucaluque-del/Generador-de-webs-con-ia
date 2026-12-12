@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebForge IA · Generador de webs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo">⚡</span>
+      <span class="brand-name">WebForge <em>IA</em></span>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-key" class="btn btn-ghost" title="Clave de Mistral">⚙️ Clave IA</button>
+      <button id="btn-host" class="btn btn-ghost" title="Conectar tu alojamiento">🔌 Conectar alojamiento</button>
+      <span id="host-status" class="host-status" hidden></span>
+      <button id="btn-publish" class="btn btn-primary" hidden>🚀 Publicar</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="chat-panel">
+      <div id="chat" class="chat-messages">
+        <div class="chat-msg assistant">
+          <p>👋 Describe la web que quieres y la generaré al instante con código de calidad: HTML, CSS y JS listos para publicar.</p>
+          <p class="hint">Ejemplo: <i>«una landing para mi cafetería con menú, horarios y formulario de contacto»</i></p>
+        </div>
+      </div>
+      <form id="prompt-form" class="prompt-box">
+        <textarea id="prompt-input" rows="3" placeholder="Describe tu web o pide un cambio sobre la actual…" required></textarea>
+        <button type="submit" id="btn-generate" class="btn btn-primary">Generar</button>
+      </form>
+    </aside>
+
+    <section class="work-panel">
+      <nav class="tabs">
+        <button class="tab active" data-tab="preview">👁️ Vista previa</button>
+        <button class="tab" data-tab="code">📁 Código</button>
+        <div class="tab-spacer"></div>
+        <button id="btn-zip" class="btn btn-ghost btn-sm" hidden>⬇️ Descargar ZIP</button>
+      </nav>
+
+      <div id="panel-preview" class="panel">
+        <div id="preview-empty" class="empty-state">
+          <div class="empty-icon">🌐</div>
+          <h2>Aún no hay ninguna web</h2>
+          <p>Describe tu idea en el chat y verás aquí la vista previa en vivo.</p>
+        </div>
+        <iframe id="preview" title="Vista previa de la web generada" sandbox="allow-scripts allow-forms" hidden></iframe>
+      </div>
+
+      <div id="panel-code" class="panel" hidden>
+        <div class="code-empty empty-state">
+          <div class="empty-icon">📁</div>
+          <h2>Sin archivos todavía</h2>
+          <p>El código aparecerá aquí cuando generes una web.</p>
+        </div>
+        <div id="code-area" hidden>
+          <div id="file-chips" class="file-chips"></div>
+          <div class="code-view-head">
+            <span id="code-file-name" class="code-file-name"></span>
+            <div>
+              <button id="btn-copy" class="btn btn-ghost btn-sm">📋 Copiar</button>
+              <button id="btn-download-file" class="btn btn-ghost btn-sm">⬇️ Descargar archivo</button>
+            </div>
+          </div>
+          <pre id="code-view"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="dlg-key" class="modal">
+    <h3>⚙️ Clave de Mistral</h3>
+    <p class="hint">Se guarda solo en tu navegador (localStorage) y se envía al servidor en cada generación. Nunca se guarda en el servidor ni en el repositorio.</p>
+    <input id="in-key" type="password" placeholder="Clave de Mistral (mis-t…)" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button id="btn-save-key" class="btn btn-primary">Guardar</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-host" class="modal">
+    <h3>🔌 Conectar alojamiento</h3>
+    <p class="hint">
+      Netlify: <code>https://api.netlify.com</code> · Vercel: <code>https://api.vercel.com</code> ·
+      Otro hosting: la URL de su API de despliegue. La API key se guarda solo en tu navegador.
+    </p>
+    <label for="in-host-url">URL de la API del alojador</label>
+    <input id="in-host-url" type="url" placeholder="https://api.netlify.com" />
+    <label for="in-host-key">API key</label>
+    <input id="in-host-key" type="password" placeholder="Tu API key del alojador" />
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cancelar</button>
+      <button id="btn-save-host" class="btn btn-primary">Conectar</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlg-publish" class="modal">
+    <h3>🚀 Publicar web</h3>
+    <p class="hint">Elige el subdominio donde se publicará tu web.</p>
+    <label for="in-subdomain">Subdominio</label>
+    <div class="subdomain-row">
+      <input id="in-subdomain" type="text" placeholder="mi-tienda" />
+      <span id="subdomain-suffix" class="subdomain-suffix"></span>
+    </div>
+    <div id="publish-result" class="publish-result" hidden></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close>Cerrar</button>
+      <button id="btn-do-publish" class="btn btn-primary">Publicar ahora</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
