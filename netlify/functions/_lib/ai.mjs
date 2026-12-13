@@ -1,6 +1,11 @@
 export const MISTRAL_API_URL =
   process.env.MISTRAL_API_URL || 'https://api.mistral.ai/v1/chat/completions';
-export const MODEL = 'mistral-large-latest';
+export const MODEL_FALLBACKS = [
+  process.env.MISTRAL_MODEL,
+  'mistral-large-latest',
+  'mistral-medium-latest',
+  'mistral-small-latest',
+].filter(Boolean);
 
 const SYSTEM_PROMPT = `You are an elite web developer AI. The user describes a website and you generate it completely.
 
@@ -54,7 +59,7 @@ function buildUserMessage(prompt, currentFiles) {
   return `Here is the current version of the website:\n\n${current}\n\nApply this change and return the full updated JSON: ${prompt}`;
 }
 
-export async function generateWebsite({ prompt, currentFiles, apiKey }) {
+async function callMistral(model, { prompt, currentFiles, apiKey }) {
   const res = await fetch(MISTRAL_API_URL, {
     method: 'POST',
     headers: {
@@ -62,7 +67,7 @@ export async function generateWebsite({ prompt, currentFiles, apiKey }) {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       temperature: 0.6,
       max_tokens: 8192,
       response_format: { type: 'json_object' },
@@ -76,21 +81,47 @@ export async function generateWebsite({ prompt, currentFiles, apiKey }) {
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');
-    if (res.status === 401) {
-      throw new Error('Clave de Mistral inválida. Revísala en ⚙️ Clave IA.');
-    }
-    if (res.status === 429) {
-      throw new Error('Límite de peticiones de Mistral alcanzado, espera un momento e inténtalo de nuevo.');
-    }
-    throw new Error(`Error de Mistral (${res.status}): ${body.slice(0, 300)}`);
+    const err = new Error(`Error de Mistral (${res.status}): ${body.slice(0, 300)}`);
+    err.status = res.status;
+    err.body = body;
+    throw err;
   }
 
   const data = await res.json();
-  const content = data.choices?.[0]?.message?.content || '';
-  const parsed = extractJson(content);
-  const files = sanitizeFiles(parsed.files);
-  return {
-    title: typeof parsed.title === 'string' && parsed.title ? parsed.title : 'Mi web',
-    files,
-  };
+  return data.choices?.[0]?.message?.content || '';
+}
+
+export async function generateWebsite({ prompt, currentFiles, apiKey }) {
+  let lastError = null;
+  for (const model of MODEL_FALLBACKS) {
+    try {
+      const content = await callMistral(model, { prompt, currentFiles, apiKey });
+      const parsed = extractJson(content);
+      const files = sanitizeFiles(parsed.files);
+      return {
+        title: typeof parsed.title === 'string' && parsed.title ? parsed.title : 'Mi web',
+        files,
+        model,
+      };
+    } catch (err) {
+      const tierError = err.status === 403 && /tier_not_allowed|not available in your subscription/i.test(err.body || '');
+      const notFound = err.status === 404 || /model.*not.*found/i.test(err.body || '');
+      if (tierError || notFound) {
+        lastError = err;
+        continue;
+      }
+      if (err.status === 401) {
+        throw new Error('Clave de Mistral inválida. Revísala en ⚙️ Clave IA.');
+      }
+      if (err.status === 429) {
+        throw new Error('Límite de peticiones de Mistral alcanzado, espera un momento e inténtalo de nuevo.');
+      }
+      throw err;
+    }
+  }
+  throw new Error(
+    'Ningún modelo de Mistral está disponible con tu clave (' +
+      (lastError ? lastError.message.slice(0, 150) : 'sin detalles') +
+      '). Prueba con otro plan o define MISTRAL_MODEL.'
+  );
 }
