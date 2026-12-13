@@ -45,6 +45,15 @@ reinicios del servidor; si uno ocurre a mitad de ejecución, la tarea se vuelve
 a programar. Ten en cuenta que ese archivo contiene las claves de la tarea, así
 que protege la máquina donde corre el servidor.
 
+## Despliegue en Netlify
+
+El proyecto también corre como app serverless en Netlify: `netlify/functions/`
+contiene las funciones (`generate`, `publish`, `zip`, `tasks`, `health`) y
+`scheduler.mjs`, una función programada que ejecuta cada minuto las tareas
+pendientes. Las tareas se guardan en Netlify Blobs (store `generador-tasks`).
+Para desplegar: `npm install` y `netlify deploy --prod` con el CLI, o conecta
+el repo en el panel de Netlify (lee `netlify.toml` automáticamente).
+
 ## Publicar en tu alojamiento
 
 Pulsa **Conectar alojamiento** e introduce:
