@@ -2,6 +2,7 @@
 set -e
 
 REPO_URL="https://github.com/oscarmachucaluque-del/Generador-de-webs-con-ia.git"
+BRANCH="vibe/generador-webs-98c68d"
 DIR="$HOME/Generador-de-webs-con-ia"
 
 echo ""
@@ -22,7 +23,7 @@ pkg install -y nodejs-lts git >/dev/null 2>&1 || pkg install -y nodejs git
 
 if [ ! -d "$DIR/.git" ]; then
   echo "  [2/4] Descargando el proyecto desde GitHub..."
-  git clone --depth 1 "$REPO_URL" "$DIR"
+  git clone --depth 1 -b "$BRANCH" "$REPO_URL" "$DIR"
 else
   echo "  [2/4] El proyecto ya estaba descargado, actualizando..."
   cd "$DIR"
